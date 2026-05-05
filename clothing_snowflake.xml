@@ -1,0 +1,99 @@
+<?xml version="1.0"?>
+<Schema name="ClothingSalesSnowflake">
+  <Cube name="Sales" defaultMeasure="Sale Amount">
+    <Table name="fact_sale" />
+
+    <Dimension name="Time" foreignKey="time_id">
+      <Hierarchy name="Calendar" hasAll="true" primaryKey="month_id" primaryKeyTable="dim_month">
+        <Join leftKey="quarter_id" rightKey="quarter_id">
+          <Table name="dim_month" />
+          <Join leftKey="half_year_id" rightKey="half_year_id">
+            <Table name="dim_quarter" />
+            <Join leftKey="year_id" rightKey="year_id">
+              <Table name="dim_half_year" />
+              <Table name="dim_year" />
+            </Join>
+          </Join>
+        </Join>
+        <Level name="Year" column="year" table="dim_year" type="Integer" />
+        <Level name="Half Year" column="half_year" table="dim_half_year" type="Integer" />
+        <Level name="Quarter" column="quarter" table="dim_quarter" type="Integer" />
+        <Level name="Month" column="month" table="dim_month" type="Integer" />
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension name="Season" foreignKey="season_id">
+      <Hierarchy name="Season Hierarchy" hasAll="true" primaryKey="season_id" primaryKeyTable="dim_season">
+        <Join leftKey="season_year_id" rightKey="season_year_id">
+          <Table name="dim_season" />
+          <Table name="dim_season_year" />
+        </Join>
+        <Level name="Season Year" column="season_year" table="dim_season_year" type="Integer" />
+        <Level name="Season" column="season" table="dim_season" />
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension name="Product" foreignKey="product_id">
+      <Hierarchy hasAll="true" primaryKey="product_id" primaryKeyTable="dim_product">
+        <Join leftKey="subcategory_id" rightKey="subcategory_id">
+          <Table name="dim_product" />
+          <Join leftKey="category_id" rightKey="category_id">
+            <Table name="dim_subcategory" />
+            <Table name="dim_category" />
+          </Join>
+        </Join>
+        <Level name="Category" column="category" table="dim_category" />
+        <Level name="Subcategory" column="subcategory" table="dim_subcategory" />
+        <Level name="Product" column="product_name" table="dim_product" />
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension name="Agent" foreignKey="agent_id">
+      <Hierarchy hasAll="true" primaryKey="agent_id" primaryKeyTable="dim_agent">
+        <Join leftKey="agency_id" rightKey="agency_id">
+          <Table name="dim_agent" />
+          <Table name="dim_agency" />
+        </Join>
+        <Level name="Agency" column="agency_name" table="dim_agency" />
+        <Level name="Agent" column="agent_name" table="dim_agent" />
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension name="Branch" foreignKey="branch_id">
+      <Hierarchy name="Client" hasAll="true" primaryKey="branch_id" primaryKeyTable="dim_branch">
+        <Join leftKey="client_id" rightKey="client_id">
+          <Table name="dim_branch" />
+          <Join leftKey="client_group_id" rightKey="client_group_id">
+            <Table name="dim_client" />
+            <Table name="dim_client_group" />
+          </Join>
+        </Join>
+        <Level name="Client Group" column="client_group" table="dim_client_group" />
+        <Level name="Client" column="client_name" table="dim_client" />
+        <Level name="Branch" column="branch_name" table="dim_branch" />
+      </Hierarchy>
+
+      <Hierarchy name="Geography" hasAll="true" primaryKey="branch_id" primaryKeyTable="dim_branch">
+        <Join leftKey="district_id" rightKey="district_id">
+          <Table name="dim_branch" />
+          <Join leftKey="region_id" rightKey="region_id">
+            <Table name="dim_district" />
+            <Table name="dim_region" />
+          </Join>
+        </Join>
+        <Level name="Region" column="region" table="dim_region" />
+        <Level name="District" column="district" table="dim_district" />
+        <Level name="Branch" column="branch_name" table="dim_branch" />
+      </Hierarchy>
+    </Dimension>
+
+    <Measure name="Sale Amount" column="sale_amount" aggregator="sum" formatString="0.00"
+      datatype="Numeric" />
+    <Measure name="Quantity" column="quantity" aggregator="sum" formatString="0" datatype="Numeric" />
+    <Measure name="Discount Amount" column="discount_amount" aggregator="sum" formatString="0.00"
+      datatype="Numeric" />
+    <Measure name="Delivery Days" column="delivery_days" aggregator="avg" formatString="0.0"
+      datatype="Numeric" />
+
+  </Cube>
+</Schema>
